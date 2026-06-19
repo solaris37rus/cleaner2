@@ -77,17 +77,45 @@ export default function LeadForm({ calculatorState, onBack }: LeadFormProps) {
     return errors;
   };
 
-  const handleCopy = async () => {
+  const legacyCopy = (text: string) => {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "true");
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    textarea.style.top = "0";
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+
     try {
-      await navigator.clipboard.writeText(messageText);
-      setCopyLabel("Заявка скопирована");
-      window.setTimeout(() => setCopyLabel("Скопировать заявку"), 1800);
-      return true;
+      return document.execCommand("copy");
     } catch {
-      setCopyLabel("Скопируйте вручную ниже");
-      window.setTimeout(() => setCopyLabel("Скопировать заявку"), 2200);
       return false;
+    } finally {
+      document.body.removeChild(textarea);
     }
+  };
+
+  const handleCopy = async () => {
+    let copied = false;
+
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(messageText);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied) {
+      copied = legacyCopy(messageText);
+    }
+
+    setCopyLabel(copied ? "Заявка скопирована" : "Скопируйте вручную ниже");
+    window.setTimeout(() => setCopyLabel("Скопировать заявку"), copied ? 1800 : 2600);
+    return copied;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -122,9 +150,16 @@ export default function LeadForm({ calculatorState, onBack }: LeadFormProps) {
           <CheckCircle2 className="w-8 h-8 text-primary-500" />
         </div>
         <h3 className="text-2xl font-black text-slate-900 mb-3">Заявка готова</h3>
-        <p className="text-slate-600 mb-6">
-          GitHub Pages — статический хостинг, поэтому сайт не хранит токены и не отправляет сообщение сам. Текст заявки уже скопирован: откройте Telegram или VK и вставьте его в сообщение.
+        <p className="text-slate-600 mb-5">
+          Текст заявки подготовлен. Откройте Telegram или VK и вставьте сообщение. Если браузер не дал скопировать автоматически, ниже есть поле для ручного копирования.
         </p>
+        <textarea
+          readOnly
+          value={messageText}
+          className="field-input mb-5 min-h-[180px] resize-y text-left text-xs leading-relaxed"
+          aria-label="Готовый текст заявки"
+          onFocus={(event) => event.currentTarget.select()}
+        />
         <div className="space-y-3">
           {contactButtons}
           <button type="button" onClick={handleCopy} className="btn-outline w-full text-sm">
@@ -198,7 +233,7 @@ export default function LeadForm({ calculatorState, onBack }: LeadFormProps) {
         </div>
 
         <button type="submit" className="btn-primary w-full py-4 text-base mt-2">
-          <Copy className="w-5 h-5" /> Скопировать заявку
+          <Copy className="w-5 h-5" /> {copyLabel}
         </button>
         {contactButtons}
       </form>

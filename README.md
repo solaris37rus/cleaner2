@@ -48,30 +48,48 @@ npm run build
 
 Готовый сайт появится в папке `dist`.
 
-## Деплой на GitHub Pages через Actions
+## Деплой на GitHub Pages
 
-В проект уже добавлен workflow:
+В проекте подготовлены два рабочих способа публикации.
+
+### Способ 1 — самый простой, без GitHub Actions
+
+В архив уже добавлена папка `docs` с готовой собранной версией сайта. Это самый удобный вариант, если GitHub Actions путают или не появляется нужный workflow.
+
+1. Загрузи все файлы проекта в корень репозитория `solaris37rus/cleaner`.
+2. Открой `Settings` → `Pages`.
+3. В `Source` выбери `Deploy from a branch`.
+4. Branch: `main`.
+5. Folder: `/docs`.
+6. Нажми `Save`.
+7. Через 1–3 минуты сайт будет доступен:
+
+```txt
+https://solaris37rus.github.io/cleaner/
+```
+
+### Способ 2 — через GitHub Actions
+
+В проект добавлен workflow:
 
 ```txt
 .github/workflows/deploy-pages.yml
 ```
 
-Он автоматически собирает сайт и публикует папку `dist` на GitHub Pages при каждом push в ветку `main`.
-
-### Настройки в GitHub
+Он автоматически устанавливает зависимости, собирает сайт и публикует папку `dist` на GitHub Pages при каждом push в ветку `main`.
 
 1. Открой репозиторий `solaris37rus/cleaner`.
-2. Перейди в `Settings`.
-3. Открой раздел `Pages`.
-4. В блоке `Build and deployment` выбери `Source: GitHub Actions`.
-5. Сохрани настройки, если GitHub попросит.
-6. Перейди в раздел `Actions`.
-7. Запусти workflow `Deploy to GitHub Pages` вручную или сделай push в `main`.
-8. После успешного выполнения сайт будет доступен по адресу вида:
+2. Перейди в `Settings` → `Pages`.
+3. В `Build and deployment` выбери `Source: GitHub Actions`.
+4. Перейди во вкладку `Actions`.
+5. Запусти workflow `Deploy to GitHub Pages` вручную или сделай push в `main`.
+6. После зелёной галочки сайт будет доступен по адресу:
 
 ```txt
 https://solaris37rus.github.io/cleaner/
 ```
+
+> Важно: папка `.github` может быть скрыта в Windows из-за точки в названии. Она есть в архиве. Если не видишь её или не хочешь разбираться с Actions — используй способ 1 через папку `docs`.
 
 ## Что важно при загрузке файлов
 
@@ -82,6 +100,7 @@ package.json
 index.html
 src/
 public/
+docs/
 .github/
 vite.config.ts
 ```
