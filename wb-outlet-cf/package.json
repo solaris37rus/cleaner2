@@ -1,0 +1,22 @@
+{
+  "name": "wb-outlet-cf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Склад уценки — API, каталог и Авито-фид на Cloudflare Workers + D1",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply outlet-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply outlet-db --remote",
+    "pages:deploy": "wrangler pages deploy public --project-name=wb-outlet"
+  },
+  "dependencies": {
+    "hono": "^4.6.14"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241230.0",
+    "typescript": "^5.7.2",
+    "wrangler": "^3.99.0"
+  }
+}

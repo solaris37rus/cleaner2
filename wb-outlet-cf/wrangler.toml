@@ -1,0 +1,25 @@
+name = "wb-outlet-api"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Публичный адрес самого воркера (нужен для абсолютных ссылок в Авито-фиде
+# и в карточках). Заполняется после первого деплоя.
+[vars]
+PUBLIC_API_URL = "https://wb-outlet-api.workers.dev"
+SITE_URL = "https://wb-outlet.pages.dev"
+PRICE_PUBLISH = "249"
+PRICE_BOOST = "149"
+PUBLISH_HOURS = "48"
+BOOST_HOURS = "48"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "outlet-db"
+# Подставить id, который выдаст `npx wrangler d1 create outlet-db`
+database_id = "REPLACE_WITH_DATABASE_ID"
+
+# Секреты задаются не здесь, а через `npx wrangler secret put <NAME>`:
+#   BOT_TOKEN            — токен Telegram-бота (нужен, чтобы отдавать фото лотов)
+#   YOOKASSA_SHOP_ID     — магазин ЮKassa (опционально)
+#   YOOKASSA_SECRET_KEY  — секретный ключ ЮKassa (опционально)
+#   ADMIN_TOKEN          — токен для служебных ручек /api/admin/*

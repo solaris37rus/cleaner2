@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Склад уценки — товары продавцов Wildberries со скидкой</title>
+<meta name="description" content="Излишки, невыкупы и уценка со складов продавцов Wildberries. Покупайте напрямую у продавца, без комиссии площадки.">
+<meta property="og:title" content="Склад уценки">
+<meta property="og:description" content="Товары продавцов Wildberries напрямую: излишки, невыкупы, уценка.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>📦</text></svg>">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --text:#14161a; --muted:#6b7280;
+    --line:#e5e7eb; --accent:#7c3aed; --accent-soft:#f3edff; --danger:#dc2626;
+    --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1115; --card:#171a21; --text:#f2f4f7; --muted:#9aa3b2;
+           --line:#252a33; --accent:#a78bfa; --accent-soft:#221c33;
+           --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+  header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;gap:12px;padding:12px 0}
+  .logo{font-weight:700;font-size:17px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+  .logo span.badge{font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+                   padding:3px 7px;border-radius:999px}
+  .sell-btn{margin-left:auto;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;
+            font-size:13px;padding:9px 14px;border-radius:10px;white-space:nowrap}
+
+  .hero{padding:22px 0 6px}
+  .hero h1{margin:0 0 6px;font-size:clamp(20px,4.4vw,30px);line-height:1.2;letter-spacing:-.5px}
+  .hero p{margin:0;color:var(--muted);max-width:640px}
+
+  .filters{display:flex;flex-direction:column;gap:10px;padding:16px 0 10px;position:sticky;top:57px;
+           background:var(--bg);z-index:15}
+  .search{display:flex;gap:8px}
+  input[type=search],select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;
+        background:var(--card);color:var(--text);font-size:15px;outline:none;appearance:none}
+  input[type=search]:focus,select:focus{border-color:var(--accent)}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%236b7280' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+         background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+  .selects{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+        font-size:13px;cursor:pointer;user-select:none;white-space:nowrap}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+  .meta-line{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:4px 0 12px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;padding-bottom:32px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+        cursor:pointer;display:flex;flex-direction:column;box-shadow:var(--shadow);
+        transition:transform .12s ease}
+  .card:active{transform:scale(.985)}
+  .ph{position:relative;aspect-ratio:1/1;background:var(--accent-soft);overflow:hidden}
+  .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph .noimg{display:flex;align-items:center;justify-content:center;height:100%;font-size:32px;opacity:.5}
+  .tag{position:absolute;top:8px;left:8px;font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;
+       background:rgba(0,0,0,.62);color:#fff;backdrop-filter:blur(4px)}
+  .tag.disc{background:var(--danger)}
+  .tag.top{right:8px;left:auto;background:#f59e0b;color:#1a1400}
+  .cb{padding:10px 11px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .price{font-size:17px;font-weight:700;letter-spacing:-.3px}
+  .old{font-size:13px;color:var(--muted);text-decoration:line-through;margin-left:6px;font-weight:400}
+  .ttl{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+       overflow:hidden}
+  .sub{font-size:12px;color:var(--muted);margin-top:auto}
+
+  .empty,.loading{text-align:center;padding:56px 16px;color:var(--muted)}
+  .empty .big{font-size:40px;margin-bottom:10px}
+  .empty a{color:var(--accent);font-weight:600}
+
+  .sheet{position:fixed;inset:0;z-index:60;display:none;background:rgba(6,8,12,.55);backdrop-filter:blur(2px)}
+  .sheet.on{display:block}
+  .sheet-in{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;
+            background:var(--card);border-radius:18px 18px 0 0;max-height:92vh;overflow-y:auto;
+            padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .sheet-hd{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:10px;
+            padding:12px 16px;border-bottom:1px solid var(--line);z-index:2}
+  .sheet-hd b{font-size:15px}
+  .x{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer;
+     line-height:1;padding:2px 6px}
+  .gallery{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scroll-snap-type:x mandatory}
+  .gallery img{width:82%;flex:0 0 auto;aspect-ratio:1/1;object-fit:cover;border-radius:12px;scroll-snap-align:center}
+  .sheet-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .sheet-body h2{margin:0;font-size:19px;line-height:1.25;letter-spacing:-.3px}
+  .bigprice{font-size:26px;font-weight:700;letter-spacing:-.6px}
+  .props{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .prop{background:var(--bg);border-radius:10px;padding:9px 11px}
+  .prop small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:2px}
+  .desc{white-space:pre-wrap;font-size:14.5px}
+  .cta{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;
+       font-weight:600;padding:14px;border-radius:12px;font-size:15px;border:0;width:100%;cursor:pointer}
+  .warn{font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px}
+
+  footer{border-top:1px solid var(--line);margin-top:16px;padding:22px 0 40px;color:var(--muted);font-size:13px}
+  footer p{margin:0 0 8px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#14161a;color:#fff;
+         padding:11px 18px;border-radius:12px;font-size:14px;z-index:90;opacity:0;pointer-events:none;
+         transition:opacity .2s}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="logo">📦 Склад уценки <span class="badge">без комиссии</span></div>
+    <a class="sell-btn" id="sellBtn" href="#" target="_blank" rel="noopener">Продать товар</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Товары со складов продавцов Wildberries</h1>
+    <p>Излишки, невыкупы, уценка и распродажи остатков. Покупаете напрямую у продавца —
+       без комиссии площадки и наценки маркетплейса.</p>
+  </section>
+
+  <section class="filters">
+    <div class="search">
+      <input type="search" id="q" placeholder="Что ищете? Например: футболка, детское, техника" autocomplete="off">
+    </div>
+    <div class="selects">
+      <select id="city"><option value="">Все города</option></select>
+      <select id="category"><option value="">Все категории</option></select>
+      <select id="sort">
+        <option value="new">Сначала новые</option>
+        <option value="cheap">Сначала дешёвые</option>
+        <option value="expensive">Сначала дорогие</option>
+        <option value="discount">Максимальная скидка</option>
+      </select>
+    </div>
+    <div class="chips" id="conds">
+      <div class="chip on" data-c="">Все</div>
+      <div class="chip" data-c="излишки">Излишки</div>
+      <div class="chip" data-c="невыкуп">Невыкупы</div>
+      <div class="chip" data-c="уценка">Уценка</div>
+      <div class="chip" data-c="брак">Брак</div>
+      <div class="chip" data-c="пожар">С пострадавших складов</div>
+    </div>
+  </section>
+
+  <div class="meta-line" id="metaLine"></div>
+  <div class="grid" id="grid"></div>
+  <div class="loading" id="loading">Загружаем каталог…</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Как это работает.</b> Продавец платит только за размещение лота. Сделка, оплата и доставка
+       происходят напрямую между продавцом и покупателем — как на Авито.</p>
+    <p>Мы не участвуем в расчётах, не храним товар и не гарантируем сделку. Проверяйте товар при получении
+       и договаривайтесь о способе оплаты и доставки с продавцом.</p>
+    <p style="margin-top:12px">Продаёте на Wildberries и завис товар? <a id="sellFoot" href="#" target="_blank" rel="noopener">Разместите лот в боте</a>.</p>
+  </div>
+</footer>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-in">
+    <div class="sheet-hd"><b>Лот</b><button class="x" id="closeSheet" aria-label="Закрыть">×</button></div>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── Настройка ─────────────────────────────────────────────────────────────
+   После деплоя воркера подставьте сюда его URL (шаг 3 в README):
+   const API_URL = 'https://wb-outlet-api.<ваш-subdomain>.workers.dev';
+   Имя бота — с окончанием _bot, без @.                                     */
+const API_URL = 'https://wb-outlet-api.workers.dev';
+const BOT_USERNAME = 'wb_outlet_bot';
+/* ─────────────────────────────────────────────────────────────────────── */
+
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+
+const botLink = 'https://t.me/' + BOT_USERNAME;
+document.getElementById('sellBtn').href = botLink;
+document.getElementById('sellFoot').href = botLink;
+
+const $ = (id) => document.getElementById(id);
+const grid = $('grid'), loadingEl = $('loading'), metaLine = $('metaLine');
+const state = { q: '', city: '', category: '', condition: '', sort: 'new' };
+let items = [], timer = null;
+
+const fmt = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+
+async function loadFacets() {
+  try {
+    const r = await fetch(API_URL + '/api/facets');
+    const data = await r.json();
+    for (const [selId, list] of [['city', data.cities], ['category', data.categories]]) {
+      const sel = $(selId);
+      (list || []).forEach((f) => {
+        if (!f.value) return;
+        const opt = document.createElement('option');
+        opt.value = f.value; opt.textContent = f.value + ' (' + f.n + ')';
+        sel.appendChild(opt);
+      });
+    }
+  } catch (_) { /* фильтры необязательны */ }
+}
+
+async function load() {
+  loadingEl.style.display = 'block';
+  loadingEl.textContent = 'Загружаем каталог…';
+  grid.innerHTML = ''; metaLine.textContent = '';
+
+  const params = new URLSearchParams();
+  Object.entries(state).forEach(([k, v]) => { if (v) params.set(k, v); });
+  params.set('limit', '48');
+
+  try {
+    const r = await fetch(API_URL + '/api/listings?' + params.toString());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    items = data.items || [];
+    render(data.total || 0);
+  } catch (err) {
+    loadingEl.innerHTML = 'Не удалось загрузить каталог. Проверьте, что в <code>index.html</code> ' +
+      'указан правильный <code>API_URL</code>.<br><small>' + esc(err.message) + '</small>';
+  }
+}
+
+function render(total) {
+  loadingEl.style.display = 'none';
+
+  if (!items.length) {
+    grid.innerHTML = '';
+    metaLine.textContent = '';
+    loadingEl.style.display = 'block';
+    loadingEl.innerHTML = '<div class="empty"><div class="big">📦</div>' +
+      '<div><b>Пока нет лотов</b></div>' +
+      '<div style="margin-top:6px">Новые появятся, как только продавцы разместят товар.<br>' +
+      'Есть зависший товар? <a href="' + botLink + '" target="_blank" rel="noopener">Разместите лот</a>.</div></div>';
+    return;
+  }
+
+  metaLine.textContent = total + ' ' + plural(total, 'лот', 'лота', 'лотов') + ' в каталоге';
+
+  grid.innerHTML = items.map((it) => {
+    const photo = it.photos && it.photos[0];
+    return '<article class="card" data-id="' + it.id + '">' +
+      '<div class="ph">' +
+        (photo
+          ? '<img loading="lazy" src="' + esc(photo) + '" alt="' + esc(it.title) + '">'
+          : '<div class="noimg">📦</div>') +
+        (it.discount ? '<div class="tag disc">−' + it.discount + '%</div>' : '') +
+        (it.boosted ? '<div class="tag top">В топе</div>' : '') +
+      '</div>' +
+      '<div class="cb">' +
+        '<div class="price">' + fmt(it.price) +
+          (it.old_price ? '<span class="old">' + fmt(it.old_price) + '</span>' : '') + '</div>' +
+        '<div class="ttl">' + esc(it.title) + '</div>' +
+        '<div class="sub">' + esc(it.condition) + (it.city ? ' · ' + esc(it.city) : '') + '</div>' +
+      '</div></article>';
+  }).join('');
+
+  grid.querySelectorAll('.card').forEach((el) => {
+    el.addEventListener('click', () => openSheet(Number(el.dataset.id)));
+  });
+}
+
+async function openSheet(id) {
+  let it = items.find((x) => x.id === id);
+  if (!it) {
+    try {
+      const r = await fetch(API_URL + '/api/listings/' + id);
+      if (!r.ok) return toast('Лот больше не доступен');
+      it = await r.json();
+    } catch (_) { return toast('Лот больше не доступен'); }
+  }
+
+  const gallery = (it.photos && it.photos.length)
+    ? '<div class="gallery">' + it.photos.map((p) =>
+        '<img src="' + esc(p) + '" alt="' + esc(it.title) + '">').join('') + '</div>'
+    : '';
+
+  const seller = it.seller || {};
+  const contactHtml = seller.tg_url
+    ? '<a class="cta" id="contactBtn" href="' + esc(seller.tg_url) + '" target="_blank" rel="noopener">' +
+      'Написать продавцу в Telegram</a>'
+    : '<button class="cta" id="contactBtn" disabled style="opacity:.5">Продавец не оставил контакт</button>';
+
+  $('sheetContent').innerHTML = gallery +
+    '<div class="sheet-body">' +
+      '<h2>' + esc(it.title) + '</h2>' +
+      '<div class="bigprice">' + fmt(it.price) +
+        (it.old_price ? '<span class="old" style="font-size:15px">' + fmt(it.old_price) + '</span>' : '') +
+      '</div>' +
+      '<div class="props">' +
+        '<div class="prop"><small>Состояние</small>' + esc(it.condition) + '</div>' +
+        '<div class="prop"><small>В наличии</small>' + it.quantity + ' шт.</div>' +
+        '<div class="prop"><small>Город</small>' + esc(it.city || 'не указан') + '</div>' +
+        '<div class="prop"><small>Категория</small>' + esc(it.category) + '</div>' +
+      '</div>' +
+      (it.description ? '<div class="desc">' + esc(it.description) + '</div>' : '') +
+      contactHtml +
+      '<div class="warn">Оплата и доставка — напрямую с продавцом (встреча, СДЭК, Почта России, ' +
+        'Авито Доставка). Площадка в сделке не участвует и её не гарантирует.</div>' +
+    '</div>';
+
+  const btn = $('contactBtn');
+  if (btn && seller.tg_url) {
+    btn.addEventListener('click', () => {
+      fetch(API_URL + '/api/listings/' + it.id + '/contact', { method: 'POST' }).catch(() => {});
+      if (tg) { tg.openTelegramLink(seller.tg_url); }
+    });
+  }
+
+  $('sheet').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  history.replaceState(null, '', '?listing=' + it.id);
+  if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeSheet); }
+}
+
+function closeSheet() {
+  $('sheet').classList.remove('on');
+  document.body.style.overflow = '';
+  history.replaceState(null, '', location.pathname);
+  if (tg && tg.BackButton) tg.BackButton.hide();
+}
+
+/* Фото недоступно (Telegram отдал ошибку) — показываем заглушку, а не битую картинку. */
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG') return;
+  const holder = img.closest('.ph');
+  if (holder) {
+    const stub = document.createElement('div');
+    stub.className = 'noimg';
+    stub.textContent = '📦';
+    img.replaceWith(stub);
+    return;
+  }
+  const gallery = img.closest('.gallery');
+  img.remove();
+  if (gallery && !gallery.children.length) gallery.remove();
+}, true);
+
+$('closeSheet').addEventListener('click', closeSheet);
+$('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+$('q').addEventListener('input', (e) => {
+  state.q = e.target.value.trim();
+  clearTimeout(timer); timer = setTimeout(load, 350);
+});
+['city', 'category', 'sort'].forEach((id) => {
+  $(id).addEventListener('change', (e) => { state[id] = e.target.value; load(); });
+});
+$('conds').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  $('conds').querySelectorAll('.chip').forEach((c) => c.classList.remove('on'));
+  chip.classList.add('on');
+  state.condition = chip.dataset.c;
+  load();
+});
+
+(async function init() {
+  const params = new URLSearchParams(location.search);
+  if (params.get('payment') === 'stub') {
+    toast('Тестовая оплата: ЮKassa ещё не подключена');
+  } else if (params.get('payment') === 'done') {
+    toast('Оплата принята — лот появится в каталоге');
+  }
+
+  await Promise.all([loadFacets(), load()]);
+
+  const deep = params.get('listing') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param);
+  if (deep && /^\d+$/.test(String(deep))) openSheet(Number(deep));
+})();
+</script>
+</body>
+</html>

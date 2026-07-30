@@ -1,0 +1,16 @@
+node_modules/
+.wrangler/
+dist/
+.env
+.env.local
+*.log
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+.DS_Store
+.idea/
+.vscode/
+.dev.vars

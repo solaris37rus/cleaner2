@@ -1,0 +1,24 @@
+; systemd-юнит для постоянной работы бота на Linux-сервере.
+; Установка:
+;   sudo cp deploy/outlet-bot.service /etc/systemd/system/
+;   sudo systemctl daemon-reload
+;   sudo systemctl enable --now outlet-bot
+;   journalctl -u outlet-bot -f     # логи
+
+[Unit]
+Description=Sklad Ucenki - Telegram bot for WB sellers
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/wb-outlet-cf
+EnvironmentFile=/opt/wb-outlet-cf/.env
+ExecStart=/usr/bin/python3 /opt/wb-outlet-cf/bot.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
